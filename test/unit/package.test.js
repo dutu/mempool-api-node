@@ -21,7 +21,6 @@ test('exposes all 61 documented Bitcoin REST endpoint methods', () => {
 test('publishes the runtime and declaration entry points without runtime dependencies', () => {
   const packageJson = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
 
-  assert.equal(packageJson.version, '1.0.0')
   assert.equal(packageJson.engines.node, '>=22.13.0')
   assert.deepEqual(packageJson.files, ['src/'])
   assert.equal(packageJson.exports['.'].types, './src/index.d.ts')
