@@ -23,7 +23,7 @@ test/fixtures/        Test certificates
 test/types/           Strict TypeScript consumer checks
 ```
 
-`npm test` explicitly runs `test/unit/*.test.js`. Running `node --test` directly also discovers the integration suite.
+Use the npm scripts to run the intended suite rather than invoking `node --test` without a file filter. This keeps opt-in integration tests and compile-only TypeScript fixtures separate.
 
 ## Test suites
 
@@ -51,7 +51,9 @@ The integration suite is skipped unless `MEMPOOL_API_URL` is set. When enabled, 
 MEMPOOL_API_URL=https://mempool.space/api npm run test:integration
 ```
 
-Set `MEMPOOL_API_URL` to a Mempool, `mempool/electrs` or compatible Esplora endpoint. The base checks read the chain tip and block status. The extended Mempool `/v1` check is skipped only when the configured server reports that the extended endpoint is unavailable. Invalid configuration, timeouts and connection failures fail the suite.
+Set `MEMPOOL_API_URL` to a Mempool, `mempool/electrs` or compatible Esplora API base URL, including any required path prefix. The integration suite does not accept additional authentication headers. Use a test endpoint accessible without custom headers.
+
+The base checks read the chain tip and block status. The extended check calls `getRecommendedFees()` and is skipped for HTTP 404 or 405 responses. Other HTTP errors, invalid configuration, timeouts and connection failures fail the suite.
 
 ## Package verification
 

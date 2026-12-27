@@ -28,7 +28,7 @@ See [Node.js certificate configuration](https://nodejs.org/api/cli.html#node_ext
 
 ## Custom headers and authentication
 
-Headers are copied when the client is constructed. Header names are case-insensitive, and values are sent with every request.
+Headers are copied when the client is constructed. Header names are case-insensitive, and configured values are sent with every request, except that `broadcastTransaction()` sets its own `Content-Type: text/plain`.
 
 ```js
 import MempoolClient from 'mempool-api-node'
@@ -55,7 +55,7 @@ const client = new MempoolClient({
 })
 ```
 
-The client does not log configured headers. Credentials must still be supplied through secure application configuration and must not be committed to the repository.
+The client does not log configured headers. Keep credentials in secure application configuration, and use HTTPS or another protected transport when sending credentials over an untrusted network.
 
 ## Address transaction pagination
 
@@ -73,18 +73,20 @@ const nextPage = lastTransaction === undefined
 const unconfirmed = await client.getAddressTransactionsMempool(address)
 ```
 
-The confirmed endpoint normally returns up to 25 transactions per page. Each call makes one request; the caller decides when to stop paginating.
+The confirmed endpoint normally returns up to 25 transactions per page. Each call makes one request; the caller decides when to stop paginating. This is the preferred approach for portable confirmed-history pagination across Esplora-compatible servers.
 
-For mixed history, select the last transaction from the page and supply its transaction ID:
+Mempool's mixed history can contain up to 50 unconfirmed and 25 confirmed transactions. When continuing from a mixed page, use the last confirmed transaction as the cursor rather than an unconfirmed transaction:
 
 ```js
 const mixedPage = await client.getAddressTransactions(address)
-const lastMixedTransaction = mixedPage.at(-1)
+const lastConfirmed = mixedPage.findLast((transaction) => transaction.status.confirmed)
 
-const olderMixedPage = lastMixedTransaction === undefined
+const olderConfirmedPage = lastConfirmed === undefined
   ? []
-  : await client.getAddressTransactions(address, lastMixedTransaction.txid)
+  : await client.getAddressTransactionsChain(address, lastConfirmed.txid)
 ```
+
+On backends that support the `after_txid` query parameter on the mixed-history endpoint, `getAddressTransactions(address, lastConfirmed.txid)` is also available. Support for that query parameter varies between Esplora implementations.
 
 ## Block transaction pagination
 
@@ -114,7 +116,7 @@ console.log(transaction, status, outspends, firstOutput)
 
 ## Historical queries
 
-Historical and mining endpoints are Mempool `/v1` APIs. Available periods and required indexing depend on the server configuration.
+Historical and mining endpoints are Mempool `/v1` APIs. Available periods, networks and required indexing depend on the server configuration. Supply a period explicitly to `getMiningPoolHashrates()` and `getHashrate()` because current Mempool routes require the interval path segment. Use `'all'` to request the full available history.
 
 ```js
 const price = await client.getHistoricalPrice({
@@ -128,7 +130,7 @@ const blockFees = await client.getBlockFees('1m')
 console.log(price, hashrates, adjustments, blockFees)
 ```
 
-`getTransactionTimes()` accepts a non-empty array of transaction IDs and sends `txId[]` parameters in caller order:
+`getTransactionTimes()` accepts a non-empty array of transaction IDs and sends repeated `txId[]` parameters in caller order. It returns the timestamps when transactions were first observed in the mempool, not block confirmation timestamps. Mined or unknown transactions return `0`:
 
 ```js
 const times = await client.getTransactionTimes([
@@ -160,7 +162,7 @@ const transactionId = await client.broadcastTransaction(rawTransactionHex)
 console.log(transactionId)
 ```
 
-Submission is irreversible. After a timeout or transport failure, the transaction may already have reached the server or network, so verify its status before retrying.
+After a timeout or transport failure, the transaction may already have reached the server or propagated to the network. Verify its status before retrying.
 
 ## Concurrent requests
 

@@ -21,7 +21,7 @@ const namedClient: MempoolClient = new MempoolClient(options)
 
 ## JSON response types
 
-JSON methods default to `unknown` because Mempool owns and validates its response schemas. Supply the expected type to a method when the schema is known:
+JSON methods use `unknown` for untyped results or array items because the client does not validate server response schemas. Supply the expected type when the schema is known:
 
 ```ts
 interface Transaction {

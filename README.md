@@ -33,7 +33,7 @@ Use a `.mjs` file or set `"type": "module"` in your application's `package.json`
 
 ## Quick start
 
-The package exports `MempoolClient` as both the default and a named export.
+The package exports `MempoolClient` as both the default and a named export. Set `MEMPOOL_API_URL` to the server's HTTP API base URL, for example `https://mempool.space/api` or `http://127.0.0.1:3002` for a local Esplora-compatible API listening on that port. The client preserves the supplied path prefix and does not add `/api` automatically.
 
 ```js
 import MempoolClient from 'mempool-api-node'
@@ -77,7 +77,7 @@ See [ADVANCED_USAGE.md](https://github.com/dutu/mempool-api-node/blob/master/ADV
 
 The client implements 61 documented Bitcoin REST methods. All methods return Promises and execute independently; one slow request does not queue other requests.
 
-The **Server support** column distinguishes base Esplora-compatible routes from routes that require the extended Mempool backend. Methods with optional arguments omit an argument only when it is `undefined`. Required string arguments must be non-empty; dynamic path segments are URL-encoded. Numeric heights, timestamps, counts, indices and output positions must be non-negative safe integers. Other ranges and Bitcoin-specific formats are validated by the server.
+The **Server support** column distinguishes base Esplora-compatible routes from routes that require the extended Mempool backend. Required string arguments must be non-empty, and dynamic path segments are URL-encoded. Numeric heights, timestamps, counts, indices and output positions must be non-negative safe integers. For optional arguments without a default value, only `undefined` omits the corresponding path segment or query parameter. The server validates Bitcoin-specific formats and endpoint-specific limits.
 
 ### General
 
@@ -142,7 +142,7 @@ The **Server support** column distinguishes base Esplora-compatible routes from 
 | `getBlocksAuditScores(startHeight?)` | [GET Blocks Audit Scores](https://mempool.space/docs/api/rest#get-blocks-audit-scores) | Mempool `/v1` | JSON array |
 | `getBlockAuditSummary(hash)` | [GET Block Audit Summary](https://mempool.space/docs/api/rest#get-block-audit-summary) | Mempool `/v1` | JSON |
 
-`getMiningPoolHashrates()` and `getHashrate()` request the `all` period when `timePeriod` is omitted.
+`getMiningPoolHashrates()` and `getHashrate()` default to `'all'` when `timePeriod` is omitted, requesting the full available history.
 
 ### Fees
 
@@ -151,6 +151,8 @@ The **Server support** column distinguishes base Esplora-compatible routes from 
 | `getMempoolBlocksFees()` | [GET Mempool Blocks Fees](https://mempool.space/docs/api/rest#get-mempool-blocks-fees) | Mempool `/v1` | JSON array |
 | `getRecommendedFees()` | [GET Recommended Fees](https://mempool.space/docs/api/rest#get-recommended-fees) | Mempool `/v1` | JSON |
 | `getRecommendedFeesPrecise()` | [GET Recommended Fees (Precise)](https://mempool.space/docs/api/rest#get-recommended-fees-precise) | Mempool `/v1` | JSON |
+
+Recommended fee rates are expressed in satoshis per virtual byte (sat/vB). Use `getRecommendedFeesPrecise()` to retain fractional rates when the server supports it.
 
 ### Mempool
 
@@ -179,7 +181,7 @@ The **Server support** column distinguishes base Esplora-compatible routes from 
 | `getTransactionRbfTimeline(txid)` | [GET Transaction RBF Timeline](https://mempool.space/docs/api/rest#get-transaction-rbf-timeline) | Mempool `/v1` | JSON |
 | `getTransactionTimes(txids)` | [GET Transaction Times](https://mempool.space/docs/api/rest#get-transaction-times) | Mempool `/v1` | JSON array |
 
-`broadcastTransaction()` sends raw transaction hex to `POST /tx` with `Content-Type: text/plain`. Broadcasting is irreversible and is not used by the integration tests.
+`broadcastTransaction()` sends raw transaction hex to `POST /tx` with `Content-Type: text/plain`. This overrides any configured `Content-Type` for that request. Integration tests never call this method.
 
 ## Response types and errors
 
@@ -191,10 +193,12 @@ The constructor validates its options synchronously. Request methods validate ar
 
 | Error | Cause | Available details |
 | --- | --- | --- |
-| `TypeError` | Invalid constructor option or method argument | `message`, and `cause` when Unicode encoding fails |
+| `TypeError` | Invalid constructor option or method argument | `message`, and `cause` when available |
 | `MempoolApiError` | Non-2xx HTTP response, including an unfollowed redirect | `status`, `statusText`, `method`, `url` and unparsed `body` |
 | `MempoolApiError` | Timeout, connection, DNS, TLS or body-read failure | `method`, `url` and the original `cause`; HTTP details when headers were received |
 | `MempoolApiError` | Invalid or empty JSON from a JSON endpoint | `method`, `url`, `status`, `statusText`, unparsed `body` and parsing `cause` |
+
+Request URLs and error bodies may contain addresses, transaction IDs or other application data. Avoid logging sensitive error context in production.
 
 ```js
 import MempoolClient, { MempoolApiError } from 'mempool-api-node'
@@ -214,7 +218,9 @@ try {
 
 ## Backend compatibility
 
-Methods marked **Base** work with Mempool, `mempool/electrs` and compatible Esplora servers where the endpoint is implemented. Methods marked **Mempool `/v1`** require Mempool's backend and may also require database indexing or feature configuration.
+Methods marked **Base** work with Mempool, `mempool/electrs` and compatible Esplora servers where the endpoint is implemented. Pagination and optional query parameters may vary; use `getAddressTransactionsChain()` for portable confirmed-history pagination.
+
+Methods marked **Mempool `/v1`** require Mempool's backend and may also depend on database indexing, feature configuration or the selected Bitcoin network.
 
 Lightning, Accelerator, Liquid-specific and WebSocket APIs are outside the scope of this package.
 
