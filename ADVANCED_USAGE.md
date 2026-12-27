@@ -116,7 +116,7 @@ console.log(transaction, status, outspends, firstOutput)
 
 ## Historical queries
 
-Historical and mining endpoints are Mempool `/v1` APIs. Available periods, networks and required indexing depend on the server configuration. Supply a period explicitly to `getMiningPoolHashrates()` and `getHashrate()` because current Mempool routes require the interval path segment. Use `'all'` to request the full available history.
+Historical and mining endpoints are Mempool `/v1` APIs. Available periods, networks and required indexing depend on the server configuration. `getMiningPoolHashrates()` and `getHashrate()` default to `'all'` when called without a period, requesting the full available history. Pass a supported period such as `'1y'` to request a specific time range.
 
 ```js
 const price = await client.getHistoricalPrice({
