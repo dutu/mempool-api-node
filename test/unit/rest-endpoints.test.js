@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import test from 'node:test'
 import { MempoolClient, MempoolApiError } from 'mempool-api-node'
-import { mockApi } from './helpers.js'
+import { mockApi } from '../helpers/api.js'
 
 // Expected routes checked against the public REST reference and backend handlers.
 const endpoints = [

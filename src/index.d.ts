@@ -20,7 +20,7 @@ export interface MempoolHistoricalPriceOptions {
   timestamp?: number | undefined
 }
 
-/** A thin Mempool HTTP(S) client. Connection settings are immutable. */
+/** A thin Mempool HTTP(S) client using native fetch. Connection settings are immutable. */
 export class MempoolClient {
   constructor(options: MempoolClientOptions)
   getDifficultyAdjustment<Result = unknown>(): Promise<Result>
@@ -91,6 +91,8 @@ export class MempoolClient {
   getTransactionRbfTimeline<Result = unknown>(txid: string): Promise<Result>
   getTransactionTimes<Item = unknown>(txids: readonly string[]): Promise<Item[]>
 }
+
+export default MempoolClient
 
 /** An HTTP, transport or response failure with available request context. */
 export class MempoolApiError extends Error {

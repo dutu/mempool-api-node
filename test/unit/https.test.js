@@ -1,20 +1,19 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
-import { readFileSync } from 'node:fs'
 import { createServer } from 'node:https'
-import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import test from 'node:test'
+import { tlsFixture } from '../helpers/tls-fixture.js'
 
 const runNode = promisify(execFile)
-const certificatePath = fileURLToPath(new URL('./fixtures/server-cert.pem', import.meta.url))
+const { cert, certPath: certificatePath, key } = tlsFixture
 
 test('native fetch supports trusted HTTPS, prefixes, headers and broadcasting', async (context) => {
   const calls = []
   const server = createServer({
-    key: readFileSync(new URL('./fixtures/server-key.pem', import.meta.url)),
-    cert: readFileSync(certificatePath)
+    key,
+    cert
   }, async (request, response) => {
     let body = ''
     for await (const chunk of request) body += chunk

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { MempoolClient, MempoolApiError } from 'mempool-api-node'
-import { mockApi } from './helpers.js'
+import { mockApi } from '../helpers/api.js'
 
 for (const url of ['http://127.0.0.1:3002', 'http://electrs.internal:3002', 'https://bitcoin.example.com/api']) {
   test(`accepts ${url}`, () => {

@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import test from 'node:test'
 import { MempoolClient, MempoolApiError } from 'mempool-api-node'
-import { mockApi } from './helpers.js'
+import { mockApi } from '../helpers/api.js'
 
 for (const [status, statusText, body] of [
   [404, 'Not Found', 'Transaction not found'],

@@ -1,8 +1,10 @@
-import { MempoolClient, MempoolApiError } from 'mempool-api-node'
+import MempoolDefault, { MempoolClient, MempoolApiError } from 'mempool-api-node'
 import type { MempoolClientOptions, MempoolApiErrorOptions, MempoolHistoricalPriceOptions } from 'mempool-api-node'
 
 const options: MempoolClientOptions = { url: 'http://127.0.0.1:3002', timeout: 10000, headers: { Authorization: 'Bearer token' } }
 const client = new MempoolClient(options)
+const defaultClient: MempoolClient = new MempoolDefault(options)
+void defaultClient
 const json: Promise<unknown>[] = [
   client.getAddress('address'), client.getTransaction('txid'), client.getTransactionStatus('txid'),
   client.getTransactionOutspend('txid', 0), client.getBlock('hash'), client.getBlockStatus('hash')

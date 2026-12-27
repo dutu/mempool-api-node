@@ -1,42 +1,44 @@
 {
   "name": "mempool-api-node",
-  "version": "0.2.0",
-  "description": "A minimal Node.js client for the Mempool HTTP API",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/dutu/mempool-api-node.git"
-  },
-  "author": "dutu",
-  "keywords": [
-    "mempool",
-    "electrs",
-    "bitcoin",
-    "http",
-    "api"
-  ],
+  "version": "1.0.0",
+  "description": "Lightweight Node.js client for the Mempool Bitcoin REST API.",
   "type": "module",
-  "sideEffects": false,
-  "main": "./src/index.js",
-  "types": "./src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     }
   },
-  "files": [
-    "src",
-    "docs"
-  ],
+  "types": "./src/index.d.ts",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13.0"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.js\" && tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.json --module ESNext --moduleResolution Bundler",
+    "test": "node --test \"test/unit/*.test.js\"",
+    "test:integration": "node --test --test-timeout=60000 \"test/integration/*.test.js\"",
     "test:types": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.json --module ESNext --moduleResolution Bundler"
   },
-  "packageManager": "yarn@4.18.0",
+  "files": [
+    "src/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dutu/mempool-api-node"
+  },
+  "keywords": [
+    "mempool",
+    "electrs",
+    "esplora",
+    "bitcoin",
+    "rest",
+    "api"
+  ],
+  "author": "dutu",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dutu/mempool-api-node/issues"
+  },
+  "homepage": "https://github.com/dutu/mempool-api-node",
   "devDependencies": {
     "@types/node": "^22",
     "typescript": "^5.9.3"

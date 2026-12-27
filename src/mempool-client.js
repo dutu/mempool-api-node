@@ -1,4 +1,14 @@
-import { createBaseUrl, createHeaders, encodeSegment, requireInteger, requireOptions, requireString, requireStringArray, optionalStringSegment, optionalIntegerSegment } from './options.js'
+import {
+  createBaseUrl,
+  createHeaders,
+  encodeSegment,
+  optionalIntegerSegment,
+  optionalStringSegment,
+  requireInteger,
+  requireOptions,
+  requireString,
+  requireStringArray
+} from './options.js'
 import { MempoolApiError } from './errors.js'
 
 /** A thin Mempool HTTP(S) client using native fetch. Connection settings are immutable. */
@@ -133,7 +143,7 @@ export class MempoolClient {
 
   /**
    * @param {string} hash Block hash
-   * @param {number} [startIndex] Non-negative starting index; standard servers require multiples of 25
+   * @param {number} [startIndex] Non-negative page offset forwarded to the server
    * @returns {Promise<unknown[]>} One page of block transactions
    */
   async getBlockTransactions(hash, startIndex) {
