@@ -272,11 +272,11 @@ export class MempoolClient {
 
   /**
    * Historical hashrates of mining pools.
-   * @param {string} [timePeriod] Forwarded to the server
+   * @param {string} [timePeriod='all'] Forwarded to the server
    * @returns {Promise<unknown[]>} Historical hashrates of mining pools
    */
-  async getMiningPoolHashrates(timePeriod) {
-    return this.#request(`/v1/mining/hashrate/pools${optionalStringSegment(timePeriod, 'timePeriod')}`)
+  async getMiningPoolHashrates(timePeriod = 'all') {
+    return this.#request(`/v1/mining/hashrate/pools/${encodeSegment(timePeriod, 'timePeriod')}`)
   }
 
   /**
@@ -300,11 +300,11 @@ export class MempoolClient {
 
   /**
    * Network hashrate and difficulty history.
-   * @param {string} [timePeriod] Forwarded to the server
+   * @param {string} [timePeriod='all'] Forwarded to the server
    * @returns {Promise<unknown>} Network hashrate and difficulty history
    */
-  async getHashrate(timePeriod) {
-    return this.#request(`/v1/mining/hashrate${optionalStringSegment(timePeriod, 'timePeriod')}`)
+  async getHashrate(timePeriod = 'all') {
+    return this.#request(`/v1/mining/hashrate/${encodeSegment(timePeriod, 'timePeriod')}`)
   }
 
   /**

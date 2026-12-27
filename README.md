@@ -142,6 +142,8 @@ The **Server support** column distinguishes base Esplora-compatible routes from 
 | `getBlocksAuditScores(startHeight?)` | [GET Blocks Audit Scores](https://mempool.space/docs/api/rest#get-blocks-audit-scores) | Mempool `/v1` | JSON array |
 | `getBlockAuditSummary(hash)` | [GET Block Audit Summary](https://mempool.space/docs/api/rest#get-block-audit-summary) | Mempool `/v1` | JSON |
 
+`getMiningPoolHashrates()` and `getHashrate()` request the `all` period when `timePeriod` is omitted.
+
 ### Fees
 
 | Method | Official endpoint documentation | Server support | Response |
